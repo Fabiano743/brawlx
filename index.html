@@ -1362,9 +1362,11 @@ $('#btnStartOnline').addEventListener('click',()=>{
 
 /* ================= loop principal ================= */
 let lastT=performance.now(),acc=0;
-function frame(now){
-  requestAnimationFrame(frame);
+function frame(now){requestAnimationFrame(frame);tick(now)}
+setInterval(()=>{const n=performance.now();if(n-lastT>120&&(app.mode==='host'||app.mode==='client'||app.mode==='hostLobby'||app.mode==='clientLobby'))tick(n)},100);
+function tick(now){
   let dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
+  if(app.mode==='clientLobby'){app.clientSend-=dt;if(app.clientSend<=0){app.clientSend=.5;netSendInput({})}}
   pollPads();
   if(app.mode==='hostLobby'){app.lobbyTimer-=dt;if(app.lobbyTimer<=0){app.lobbyTimer=.7;lobbyBroadcast()}}
   if(!app.inGame){ctx.setTransform(dpr,0,0,dpr,0,0);drawMenuBG(t,dt);return}
