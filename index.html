@@ -103,7 +103,7 @@ body.ingame.touchdev.notfs #fsB{display:block}
 
 <div class="screen on" id="sMain"><div class="box">
   <h1 class="logo">BRAWL<span>X</span></h1>
-  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531" id="verTag">v2.0</b></div>
+  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531" id="verTag">v2.1</b></div>
   <button class="btn pri" data-go="sLocal">⚔️ Jogar (local e bots)</button>
   <button class="btn" data-go="sOnline">🌐 Online com amigos</button>
   <button class="btn" data-go="sChar">🎨 Personagem</button>
@@ -885,7 +885,7 @@ function applySnapshot(o){
       roll:a[19]/100,swingT:a[20]/100,walk:a[21]/10,money:+a[22],wins:+a[23],kills:+a[24],deaths:+a[25],burn:a[26]&1,rage:a[26]&2,jet:a[26]&4,speed:a[26]&8,bot:!!(a[26]&16),onGround:!!(a[26]&32),ready:!!(a[26]&64),
       climb:a[26]&256?1:0,vx:+a[27],vy:+a[28],spin:a[29]/100,dead:a[30]/10,w:18,h:a[18]?28:40});
     p.prev={f:!!(a[26]&128)};
-    if(Math.hypot(p.tx-p.x,p.ty-p.y)>160){p.x=p.tx;p.y=p.ty}
+    if(!isFinite(p.x)||!isFinite(p.y)||Math.hypot(p.tx-p.x,p.ty-p.y)>160){p.x=p.tx;p.y=p.ty}
     return p;
   });
   v.proj=(o.B||[]).map(a=>({k:PK[a[0]]||'b',x:+a[1],y:+a[2],vx:a[3]*10,vy:a[4]*10}));
@@ -1128,7 +1128,10 @@ stickHome();
 
 /* ================= render ================= */
 const cv=$('#c');let ctx=cv.getContext('2d');function ctxSet(c){ctx=c}let dpr=1,VW=0,VH=0;
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
+function resize(){const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight;
+  if(w<40||h<40){setTimeout(resize,250);return}
+  dpr=Math.min(2,window.devicePixelRatio||1);VW=w;VH=h;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
+setInterval(()=>{const w=innerWidth,h=innerHeight;if(w>=40&&h>=40&&(w!==VW||h!==VH))resize()},700);
 addEventListener('resize',resize);resize();
 function fixViewport(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}try{window.scrollTo(0,0)}catch(e){}
   resize();if(typeof applyHud==='function')applyHud();if(typeof stickHome==='function'&&touch.jid==null)stickHome();
@@ -1441,14 +1444,17 @@ function drawParts(){
     }}
 }
 function updCam(v,dt,focusIds){
+  if(!(VW>=40&&VH>=40))return;
   const fitAll=Math.min(VW/1700,VH/980);
   let tx,ty,tz;const me=focusIds.length===1?v.players.find(p=>p.id===focusIds[0]):null;
   if(me&&me.alive){tx=me.x+9+me.face*60;ty=me.y-30;tz=Math.max(fitAll,Math.min(VW/(isTouch?860:1150),VH/(isTouch?480:680)))}
   else{let pts=v.players.filter(p=>p.alive&&focusIds.includes(p.id));if(pts.length<1)pts=v.players.filter(p=>p.alive);if(!pts.length)pts=[{x:800,y:450}];
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x+18);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y+40)}
     tx=(x0+x1)/2;ty=(y0+y1)/2-20;tz=clamp(Math.min(VW/(x1-x0+520),VH/(y1-y0+360)),fitAll,Math.min(VW/1000,VH/600))}
-  if(isTouch&&me&&me.alive){tx+=110/tz;ty+=50/tz}const ex=isTouch?240/tz:0,ey=isTouch?110/tz:0;const hw=VW/2/tz,hh=VH/2/tz;tx=hw*2>=1700+ex?800+ex/2:clamp(tx,-50+hw,1650+ex-hw);ty=hh*2>=1000+ey?470+ey/2:clamp(ty,-80+hh,960+ey-hh);
+  if(isTouch&&me&&me.alive){tx+=110/tz;ty+=20/tz}const ex=isTouch?240/tz:0,ey=isTouch?110/tz:0;const hw=VW/2/tz,hh=VH/2/tz;tx=hw*2>=1700+ex?800+ex/2:clamp(tx,-50+hw,1650+ex-hw);ty=hh*2>=1000+ey?470+ey/2:clamp(ty,-80+hh,960+ey-hh);
+  if(!isFinite(tx)||!isFinite(ty)||!isFinite(tz)||tz<=0)return;
   const k=Math.min(1,dt*5);cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.z=lerp(cam.z,tz,Math.min(1,dt*3));
+  if(!isFinite(cam.x)||!isFinite(cam.y)||!isFinite(cam.z)||cam.z<=0){cam.x=tx;cam.y=ty;cam.z=tz}
 }
 function render(v,dt,focusIds,t){
   ctx.setTransform(dpr,0,0,dpr,0,0);
