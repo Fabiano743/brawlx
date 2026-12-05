@@ -103,7 +103,7 @@ body.ingame.touchdev.notfs #fsB{display:block}
 
 <div class="screen on" id="sMain"><div class="box">
   <h1 class="logo">BRAWL<span>X</span></h1>
-  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531" id="verTag">v2.1</b></div>
+  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531" id="verTag">v2.2</b></div>
   <button class="btn pri" data-go="sLocal">⚔️ Jogar (local e bots)</button>
   <button class="btn" data-go="sOnline">🌐 Online com amigos</button>
   <button class="btn" data-go="sChar">🎨 Personagem</button>
@@ -182,7 +182,6 @@ body.ingame.touchdev.notfs #fsB{display:block}
   <h2>Controles do celular</h2>
   <div class="row"><label>Estilo de mira</label><div class="seg" id="cMode"></div></div>
   <div class="note" id="cModeNote" style="margin-top:0"></div>
-  <div class="row"><label>Mira assistida</label><div class="seg" id="cAssist"></div></div>
   <div class="row"><label>Botão de tiro esquerdo</label><div class="seg" id="cLeft"></div></div>
   <div class="row"><label>Sensibilidade da mira</label><div class="seg" id="cSens"></div></div>
   <div class="row"><label>Tamanho dos botões</label><div class="seg" id="cSize"></div></div>
@@ -259,17 +258,17 @@ const WP={
  katana:{n:'Katana',t:'m',dmg:32,rng:56,cd:.36,kb:260,price:450},
  axe:{n:'Machado',t:'m',dmg:46,rng:48,cd:.72,kb:440,price:500},
  chainsaw:{n:'Motosserra',t:'m',dmg:6,rng:46,cd:.06,kb:40,auto:1,price:750},
- pistol:{n:'Pistola',t:'g',dmg:15,cd:.24,ammo:14,spd:1800,spr:.02,snd:'shot',price:150},
- revolver:{n:'Magnum',t:'g',dmg:38,cd:.5,ammo:6,spd:2100,spr:.01,kb:260,snd:'heavy',price:350},
- uzi:{n:'Uzi',t:'g',dmg:8,cd:.07,ammo:35,spd:1700,spr:.1,auto:1,snd:'smg',price:500},
- shotgun:{n:'Escopeta',t:'g',dmg:10,pel:8,cd:.8,ammo:7,spd:1500,spr:.22,kb:110,life:.32,snd:'shotgun',price:650},
- ak:{n:'Fuzil AK',t:'g',dmg:17,cd:.11,ammo:30,spd:2000,spr:.05,auto:1,snd:'shot',price:900},
- sniper:{n:'Sniper',t:'g',dmg:95,cd:1.15,ammo:5,spd:3400,spr:0,pierce:1,laser:1,kb:320,snd:'snipe',price:1200},
- minigun:{n:'Minigun',t:'g',dmg:9,cd:.045,ammo:160,spd:1900,spr:.11,auto:1,spin:.45,slow:.5,snd:'smg',price:1700},
- bazooka:{n:'Bazuca',t:'g',cd:1,ammo:3,proj:'rk',spd:950,snd:'heavy',price:1500},
- gl:{n:'Lança-Gran.',t:'g',cd:.65,ammo:6,proj:'gl',spd:820,snd:'throw',price:1100},
- flamer:{n:'Lança-Chamas',t:'g',cd:.035,ammo:220,proj:'fl',spd:560,auto:1,snd:'flame',price:1000},
- laser:{n:'Rifle Laser',t:'g',dmg:45,cd:.45,ammo:12,beam:1,snd:'laser',price:1400},
+ pistol:{n:'Pistola',t:'g',dmg:15,cd:.24,ammo:30,spd:1800,spr:.02,snd:'shot',price:100},
+ revolver:{n:'Magnum',t:'g',dmg:38,cd:.5,ammo:14,spd:2100,spr:.01,kb:260,snd:'heavy',price:300},
+ uzi:{n:'Uzi',t:'g',dmg:8,cd:.07,ammo:70,spd:1700,spr:.1,auto:1,snd:'smg',price:400},
+ shotgun:{n:'Escopeta',t:'g',dmg:10,pel:8,cd:.8,ammo:16,spd:1500,spr:.22,kb:110,life:.32,snd:'shotgun',price:550},
+ ak:{n:'Fuzil AK',t:'g',dmg:17,cd:.11,ammo:75,spd:2000,spr:.05,auto:1,snd:'shot',price:750},
+ sniper:{n:'Sniper',t:'g',dmg:95,cd:1.15,ammo:10,spd:3400,spr:0,pierce:1,laser:1,kb:320,snd:'snipe',price:1000},
+ minigun:{n:'Minigun',t:'g',dmg:9,cd:.045,ammo:300,spd:1900,spr:.11,auto:1,spin:.45,slow:.5,snd:'smg',price:1500},
+ bazooka:{n:'Bazuca',t:'g',cd:1,ammo:6,proj:'rk',spd:950,snd:'heavy',price:1300},
+ gl:{n:'Lança-Gran.',t:'g',cd:.65,ammo:12,proj:'gl',spd:820,snd:'throw',price:950},
+ flamer:{n:'Lança-Chamas',t:'g',cd:.035,ammo:400,proj:'fl',spd:560,auto:1,snd:'flame',price:850},
+ laser:{n:'Rifle Laser',t:'g',dmg:45,cd:.45,ammo:24,beam:1,snd:'laser',price:1200},
  grenade:{n:'Granada',t:'t',max:3,price:300},
  molotov:{n:'Molotov',t:'t',max:3,price:350},
  mine:{n:'Mina',t:'t',max:3,price:400},
@@ -445,7 +444,7 @@ class Sim{
     if(this.byId(r.id))return;
     const p={id:r.id,name:safeName(r.name),color:safeColor(r.color),hat:safeHat(r.hat),bot:!!r.bot,diff:r.diff==null?1:r.diff,team:0,
       x:0,y:0,w:18,h:40,vx:0,vy:0,face:1,alive:false,hp:100,armor:0,gun:null,melee:'fists',thr:null,slot:'m',aim:0,crouch:0,roll:0,rollCd:0,swingT:0,cd:0,
-      walk:0,onGround:false,money:800,wins:0,kills:0,deaths:0,burn:0,burnBy:null,rage:0,speed:0,jet:0,spin:0,jumps:0,coyote:0,dropT:0,stun:0,dead:0,
+      walk:0,onGround:false,money:1000,wins:0,kills:0,deaths:0,burn:0,burnBy:null,rage:0,speed:0,jet:0,spin:0,jumps:0,coyote:0,dropT:0,stun:0,dead:0,
       prev:{},ai:{tog:false,react:.4,strafe:1,st:0,stuck:0,lx:0},lastBseq:0,ready:false,lastHit:null};
     this.s.players.push(p);this.assignTeams();return p;
   }
@@ -463,7 +462,8 @@ class Sim{
     s.barrels=this.map().barrels.map(b=>({x:b[0]-11,y:b[1]-30,w:22,h:30,hp:30,alive:1,fuse:0,by:null}));
     s.brk=(this.map().brk||[]).map(b=>({x:b[0],y:b[1],w:b[2],h:b[3],k:b[4],hp:BRK_HP[b[4]]||40,alive:1}));this.solidsDirty=true;
     const sp=[...this.map().spawns].sort(()=>Math.random()-.5);
-    s.players.forEach((p,i)=>{Object.assign(p,{alive:true,hp:100,armor:0,gun:null,melee:'fists',thr:null,slot:'m',vx:0,vy:0,burn:0,rage:0,speed:0,jet:0,roll:0,stun:0,swingT:0,cd:0,spin:0,ready:p.bot,crouch:0,aim:0,dead:0,h:40,lastHit:null});
+    s.players.forEach((p,i)=>{const keep=s.round>1&&p.alive?{gun:p.gun&&p.gun.ammo>0?p.gun:null,melee:p.melee,thr:p.thr,armor:p.armor}:null;p._keep=keep;Object.assign(p,{alive:true,hp:100,armor:0,gun:null,melee:'fists',thr:null,slot:'m',vx:0,vy:0,burn:0,rage:0,speed:0,jet:0,roll:0,stun:0,swingT:0,cd:0,spin:0,ready:p.bot,crouch:0,aim:0,dead:0,h:40,lastHit:null});
+      if(p._keep){p.gun=p._keep.gun;p.melee=p._keep.melee||'fists';p.thr=p._keep.thr;p.armor=p._keep.armor||0;p.slot=p.gun?'g':'m';p._keep=null}
       const q=sp[i%sp.length];p.x=q[0]-9+(i>=sp.length?rnd(-30,30):0);p.y=q[1]-40;p.face=q[0]<800?1:-1});
     s.phase='buy';s.pt=this.cfg.buyTime;s.msg='RODADA '+s.round;this.crateT=3;this.roundT=0;
     s.players.filter(p=>p.bot).forEach(p=>this.botBuy(p));
@@ -479,7 +479,7 @@ class Sim{
     if(this.s.phase!=='buy')return false;const pr=price(id);if(pr==null||p.money<pr)return false;
     if(id==='armor'){if(p.armor>=100)return false;p.armor=100}
     else{const w=WP[id];
-      if(w.t==='g'){if(p.gun&&p.gun.id===id)return false;p.gun={id,ammo:w.ammo};p.slot='g'}
+      if(w.t==='g'){if(p.gun&&p.gun.id===id&&p.gun.ammo>=w.ammo)return false;p.gun={id,ammo:w.ammo};p.slot='g'}
       else if(w.t==='m'){if(p.melee===id)return false;p.melee=id;if(!p.gun)p.slot='m'}
       else{if(p.thr&&p.thr.id===id){if(p.thr.n>=w.max)return false;p.thr.n=w.max}else p.thr={id,n:w.max}}}
     p.money-=pr;this.ev('snd',{s:'buy'});return true;
@@ -583,7 +583,7 @@ class Sim{
   }
   takeItem(p,it){
     const w=WP[it.id];it.dead=1;
-    if(w.t==='g'){if(p.gun)this.dropItem({k:'w',id:p.gun.id,ammo:p.gun.ammo},p);p.gun={id:it.id,ammo:it.ammo!=null?it.ammo:w.ammo};p.slot='g'}
+    if(w.t==='g'){const add=it.ammo!=null?it.ammo:w.ammo;if(p.gun&&p.gun.id===it.id){p.gun.ammo=Math.min(Math.round(w.ammo*1.5),p.gun.ammo+add);this.ev('txt',{x:p.x+9,y:p.y-26,t:'+MUNIÇÃO',c:'#ffc531'})}else{if(p.gun)this.dropItem({k:'w',id:p.gun.id,ammo:p.gun.ammo},p);p.gun={id:it.id,ammo:add}}p.slot='g'}
     else if(w.t==='m'){if(p.melee!=='fists')this.dropItem({k:'w',id:p.melee},p);p.melee=it.id;if(!p.gun)p.slot='m'}
     else{if(p.thr&&p.thr.id===it.id)p.thr.n=Math.min(w.max,p.thr.n+(it.ammo||2));else{if(p.thr)this.dropItem({k:'w',id:p.thr.id,ammo:p.thr.n},p);p.thr={id:it.id,n:it.ammo||2}}}
     this.ev('snd',{s:'pick'});this.ev('txt',{x:p.x+9,y:p.y-14,t:w.n,c:'#fff'});
@@ -616,7 +616,7 @@ class Sim{
   }
   kill(p,killer,w){
     if(!p.alive)return;p.alive=false;p.hp=0;p.deaths++;p.dead=0;p.roll=0;p.crouch=0;p.h=40;p.burn=0;
-    if(killer&&killer!==p){killer.kills++;killer.money=Math.min(9999,killer.money+300)}
+    if(killer&&killer!==p){killer.kills++;killer.money=Math.min(9999,killer.money+350);this.ev('txt',{x:killer.x+9,y:killer.y-30,t:'+$350',c:'#3ddc84'})}
     const wn=WP[w]?WP[w].n:(w==='expl'?'Explosão':w==='fogo'?'Fogo':w==='queda'?'Queda':w==='lava'?'Lava':w==='agua'?'Afogado':w);
     this.s.feed.push({k:killer&&killer!==p?killer.name:'',kc:killer?killer.color:'',v:p.name,vc:p.color,w:wn,t:this.time});
     if(this.s.feed.length>5)this.s.feed.shift();
@@ -632,11 +632,11 @@ class Sim{
     const s=this.s;if(s.players.length<2)return;
     const alive=s.players.filter(p=>p.alive);
     if(this.roundOver(alive)||this.roundT>150){
-      s.phase='end';s.pt=4;s.players.forEach(p=>p.money=Math.min(9999,p.money+200));
+      s.phase='end';s.pt=4;s.players.forEach(p=>p.money=Math.min(9999,p.money+300+(p.alive?0:200)));
       if(this.roundT>150||!alive.length){s.msg='EMPATE!';return}
-      if(this.cfg.mode==='team'){const t=alive[0].team;s.tw[t]++;s.players.filter(p=>p.team===t).forEach(p=>{p.wins++;p.money=Math.min(9999,p.money+500)});
+      if(this.cfg.mode==='team'){const t=alive[0].team;s.tw[t]++;s.players.filter(p=>p.team===t).forEach(p=>{p.wins++;p.money=Math.min(9999,p.money+700)});
         s.msg=(t===1?'TIME VERMELHO':'TIME AZUL')+' VENCE A RODADA';if(s.tw[t]>=this.cfg.wins){s.phase='over';s.winner=t===1?'Time Vermelho':'Time Azul';s.msg=s.winner.toUpperCase()+' VENCEU!'}}
-      else{const w=alive[0];w.wins++;w.money=Math.min(9999,w.money+500);s.msg=w.name.toUpperCase()+' VENCE A RODADA';
+      else{const w=alive[0];w.wins++;w.money=Math.min(9999,w.money+700);s.msg=w.name.toUpperCase()+' VENCE A RODADA';
         if(w.wins>=this.cfg.wins){s.phase='over';s.winner=w.name;s.msg=w.name.toUpperCase()+' VENCEU A PARTIDA!'}}
     }
   }
@@ -1015,7 +1015,6 @@ function rawInput(si){
   if(si===0&&isTouch){const t=touch;if(t.jid!=null){o.ax=t.ax;o.ay=t.ay;if(t.ax<-.28)o.l=1;if(t.ax>.28)o.r=1;if(t.ay>.82&&Math.abs(t.ax)<.55)o.d=1;if(Math.abs(t.ay)>.5)o.cy=t.ay;delete o.ay}
     if(t.f2)t.f=t.f||0;
     for(const k of ['f','j','t','sw','p'])if(t[k])o[k]=1;if(t.f2)o.f=1;o.ha=1;
-    if(ctrl.assist&&o.f&&performance.now()-t.lastAim>600){const a=assistAim();if(a){t.aim=a.aa;o.af=a.af}}
     o.aa=t.aim;if(t.af)o.af=t.af}
   return o;
 }
@@ -1639,7 +1638,6 @@ let ctrlBack='sMain';
 function buildCtrl(){
   const sv=()=>{store.set('ctrl',ctrl);applyHud();noteCtrl()};
   seg($('#cMode'),[['ff','Arrastar (Free Fire)'],['twin','Analógico duplo']],()=>ctrl.mode,v=>{ctrl.mode=v;sv()});
-  seg($('#cAssist'),[[1,'Ligada'],[0,'Desligada']],()=>ctrl.assist,v=>{ctrl.assist=v;sv()});
   seg($('#cLeft'),[[1,'Mostrar'],[0,'Esconder']],()=>ctrl.left,v=>{ctrl.left=v;sv()});
   seg($('#cSens'),[[0,'Baixa'],[1,'Média'],[2,'Alta']],()=>ctrl.sens,v=>{ctrl.sens=v;sv()});
   seg($('#cSize'),[[0,'P'],[1,'M'],[2,'G']],()=>ctrl.size,v=>{ctrl.size=v;sv()});
