@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#0b0d12;--panel:#151922;--line:#2a3140;--txt:#e9edf3;--mut:#8a94a7;--acc:#ff4d2e;--acc2:#ffc531}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{position:fixed;inset:0;width:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,10,14,.84);backdrop-filter:blur(3px);z-index:20;overflow:auto}
 .screen.on{display:flex}
@@ -75,6 +75,8 @@ body.edithud .tb{outline:2px dashed #ffc531;outline-offset:3px}
 #hudBar button.pri{background:var(--acc);border-color:var(--acc)}
 #pauseB{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:12;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(21,25,34,.8);color:#fff;font-size:16px;display:none;font-weight:900}
 body.ingame #pauseB{display:block}
+#fsB{position:fixed;top:max(6px,env(safe-area-inset-top));right:calc(max(6px,env(safe-area-inset-right)) + 48px);z-index:12;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(21,25,34,.8);color:#fff;font-size:18px;display:none}
+body.ingame.touchdev.notfs #fsB{display:block}
 #rot{position:fixed;inset:0;z-index:30;background:#0b0d12;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;font-size:18px;font-weight:700}
 @media (orientation:portrait){body.ingame.touchdev #rot{display:flex}}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:8px;font-size:14px;z-index:40;display:none}
@@ -84,6 +86,7 @@ body.ingame #pauseB{display:block}
 <canvas id="c"></canvas>
 
 <button id="pauseB" aria-label="Pausa">II</button>
+<button id="fsB" aria-label="Tela cheia">⛶</button>
 
 <div id="touch">
   <div id="joy"><div id="stick"><div id="knob"></div></div></div>
@@ -100,7 +103,7 @@ body.ingame #pauseB{display:block}
 
 <div class="screen on" id="sMain"><div class="box">
   <h1 class="logo">BRAWL<span>X</span></h1>
-  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531">v1.8</b></div>
+  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531">v1.9</b></div>
   <button class="btn pri" data-go="sLocal">⚔️ Jogar (local e bots)</button>
   <button class="btn" data-go="sOnline">🌐 Online com amigos</button>
   <button class="btn" data-go="sChar">🎨 Personagem</button>
@@ -1075,7 +1078,7 @@ stickHome();
     if(app.editHud){for(const t of e.changedTouches){const b=btnAt(t.clientX,t.clientY);if(b){const rc=b.getBoundingClientRect();roles.set(t.identifier,{k:'edit',b,ox:t.clientX-rc.left,oy:t.clientY-rc.top})}}
       if(e.cancelable&&!(e.target.closest&&e.target.closest('#hudBar')))e.preventDefault();return}
     if(!active())return;audioInit();let used=false;
-    for(const t of e.changedTouches){if(t.target&&t.target.closest&&t.target.closest('#pauseB'))continue;const x=t.clientX,y=t.clientY;const b=btnAt(x,y);
+    for(const t of e.changedTouches){if(t.target&&t.target.closest&&t.target.closest('#pauseB,#fsB'))continue;const x=t.clientX,y=t.clientY;const b=btnAt(x,y);
       if(b){const k=b.dataset.b;used=true;
         if(k==='f2'){roles.set(t.identifier,{k:'f2',b});touch.f2=1;b.classList.add('dn');continue}
         const r={k,b,lx:x,ly:y,hx:0};roles.set(t.identifier,r);touch[k]=1;b.classList.add('dn');
@@ -1127,6 +1130,13 @@ stickHome();
 const cv=$('#c');let ctx=cv.getContext('2d');function ctxSet(c){ctx=c}let dpr=1,VW=0,VH=0;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 addEventListener('resize',resize);resize();
+function fixViewport(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}try{window.scrollTo(0,0)}catch(e){}
+  resize();if(typeof applyHud==='function')applyHud();if(typeof stickHome==='function'&&touch.jid==null)stickHome();
+  document.body.classList.toggle('notfs',!(document.fullscreenElement||document.webkitFullscreenElement))}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(app.inGame)fixViewport()});visualViewport.addEventListener('scroll',()=>{if(app.inGame)try{window.scrollTo(0,0)}catch(e){}})}
+addEventListener('orientationchange',()=>setTimeout(fixViewport,300));
+document.addEventListener('fullscreenchange',()=>setTimeout(fixViewport,200));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fixViewport,200));
+function goFullscreen(){try{const d=document.documentElement;const p=(d.requestFullscreen||d.webkitRequestFullscreen);if(p){const r=p.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(fixViewport,250)}).catch(()=>{})}}catch(e){}}
 const cam={x:800,y:450,z:.6,shake:0};
 let parts=[],beams=[];
 function addP(o){if(parts.length<700)parts.push(o)}
@@ -1598,7 +1608,8 @@ function startLocal(){
 }
 function enterGame(){
   hideScreens();app.inGame=true;app.paused=false;document.body.classList.add('ingame');$('#touch').classList.toggle('on',isTouch);parts=[];beams=[];shopRound=-1;lastFxSeen=0;
-  if(isTouch){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+  if(isTouch)goFullscreen();
+  fixViewport();setTimeout(fixViewport,300);setTimeout(fixViewport,1000);
   overShown=false;
 }
 function exitGame(){
@@ -1611,6 +1622,7 @@ function togglePause(){
   app.paused=!app.paused;if(app.paused){show('sPause')}else hideScreens();
 }
 $('#pauseB').addEventListener('click',()=>{audioInit();togglePause()});
+$('#fsB').addEventListener('click',()=>{audioInit();goFullscreen()});
 $('#btnResume').addEventListener('click',()=>togglePause());
 $('#btnQuit').addEventListener('click',()=>exitGame());
 const updMuteBtn=()=>$('#btnMute').textContent='Som: '+(muted?'desligado':'ligado');updMuteBtn();
@@ -1710,7 +1722,7 @@ async function doJoin(){
   else{const room=await getRoom();if(room){try{await roomJoin(room,code);res='ok'}catch(e){res='fail'}}else res='noroom'}
   $('#btnJoin').disabled=false;
   if(res!=='ok'){setOnlineStatus(res==='nohost'?'Sala não encontrada. Confira o código.':res==='noroom'?'Essa sala usa a conexão do Claude — abra o jogo pelo link do artefato compartilhado com você.':res==='nolib'?'Não consegui carregar a biblioteca de rede.':res==='peerinclaude'?'Esse código é de uma sala aberta no site hospedado (termina em 1). Abra o jogo por esse mesmo site pra entrar.':'Falha ao conectar. Tente de novo.');netLeave();return}
-  Net.code=code;app.mode='clientLobby';localSlots=[{pid:Net.myId||'?',cur:0}];
+  Net.code=code;app.mode='clientLobby';try{$('#joinCode').blur()}catch(e){}localSlots=[{pid:Net.myId||'?',cur:0}];
   $('#lobCode').textContent=code;$('#lobHostOpts').style.display='none';$('#lobStatus').textContent='Conectado! Esperando o host começar…';renderLobby({players:[],bots:0});show('sLobby');
   Net.onLobby=lb=>{if(app.mode==='clientLobby'&&lb&&Array.isArray(lb.players))renderLobby(lb)};
   Net.onState=st=>{localSlots[0].pid=Net.myId;if(app.mode==='clientLobby'){app.mode='client';cview.players=[];enterGame()}if(app.mode==='client')applySnapshot(st)};
