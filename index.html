@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#0b0d12;--panel:#151922;--line:#2a3140;--txt:#e9edf3;--mut:#8a94a7;--acc:#ff4d2e;--acc2:#ffc531}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,10,14,.84);backdrop-filter:blur(3px);z-index:20;overflow:auto}
 .screen.on{display:flex}
@@ -92,7 +92,7 @@ body.ingame #pauseB{display:block}
 
 <div class="screen on" id="sMain"><div class="box">
   <h1 class="logo">BRAWL<span>X</span></h1>
-  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular</div>
+  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531">v1.6</b></div>
   <button class="btn pri" data-go="sLocal">⚔️ Jogar (local e bots)</button>
   <button class="btn" data-go="sOnline">🌐 Online com amigos</button>
   <button class="btn" data-go="sChar">🎨 Personagem</button>
@@ -858,7 +858,7 @@ function rawInput(si){
     if(Math.abs(ax)>.25||Math.abs(ay)>.25){o.ax=ax;o.ay=ay}const rx=gp.axes[2]||0,ry=gp.axes[3]||0;if(Math.hypot(rx,ry)>.35){padAim[si]=clamp(Math.atan2(ry,Math.abs(rx)),-1.2,1.2)}if(padAim[si]!=null&&(Math.abs(ry)>.35||b(10)||b(11))){o.aa=padAim[si]}
     if(ax<-.4||b(14))o.l=1;if(ax>.4||b(15))o.r=1;if(ay>.65||b(13))o.d=1;if(b(12))o.u=1;
     if(b(0))o.j=1;if(b(2)||b(7))o.f=1;if(b(1))o.t=1;if(b(3))o.sw=1;if(b(4)||b(5))o.p=1;if(b(9)&&!rawInput.st){rawInput.st=1;togglePause()}else if(!b(9))rawInput.st=0}
-  if(si===0&&isTouch){const t=touch;if(t.jid!=null){o.ax=t.ax;o.ay=t.ay;if(t.ax<-.35)o.l=1;if(t.ax>.35)o.r=1;if(t.ay>.82&&Math.abs(t.ax)<.55)o.d=1;delete o.ay}
+  if(si===0&&isTouch){const t=touch;if(t.jid!=null){o.ax=t.ax;o.ay=t.ay;if(t.ax<-.28)o.l=1;if(t.ax>.28)o.r=1;if(t.ay>.82&&Math.abs(t.ax)<.55)o.d=1;delete o.ay}
     o.aa=t.aim;if(t.af)o.af=t.af;
     for(const k of ['f','j','t','sw','p'])if(t[k])o[k]=1;o.ha=1}
   return o;
@@ -874,7 +874,9 @@ stickHome();
   const btnAt=(x,y)=>{let best=null,bd=1e9;for(const b of btns){const r=b.getBoundingClientRect(),pad=14;if(x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad){const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<bd){bd=d;best=b}}}return best};
   const aim=(x,y)=>{let dx=x-touch.fx,dy=y-touch.fy;const d=Math.hypot(dx,dy),m=48;fk.style.transform=`translate(${d>m?dx/d*m:dx}px,${d>m?dy/d*m:dy}px)`;
     if(d<14){touch.af=0;return}if(Math.abs(dx)>6)touch.af=dx>0?1:-1;touch.aim=clamp(Math.atan2(dy,Math.max(Math.abs(dx),.001)),-1.5,1.5)};
-  const joyMove=(x,y)=>{let dx=x-touch.ox,dy=y-touch.oy;const d=Math.hypot(dx,dy),m=52;if(d>m){dx=dx/d*m;dy=dy/d*m}touch.ax=dx/m;touch.ay=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`};
+  const joyMove=(x,y)=>{let dx=x-touch.ox,dy=y-touch.oy;const d=Math.hypot(dx,dy),m=50;
+    if(d>m){touch.ox=x-dx/d*m;touch.oy=y-dy/d*m;stick.style.left=touch.ox+'px';stick.style.top=touch.oy+'px';dx=dx/d*m;dy=dy/d*m}
+    const k=Math.hypot(dx,dy)<10?0:1;touch.ax=k*dx/m;touch.ay=k*dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`};
   const release=(id)=>{const r=roles.get(id);if(!r)return;roles.delete(id);
     if(r.k==='joy'){touch.jid=null;touch.ax=touch.ay=0;stickHome()}
     else{touch[r.k]=0;r.b.classList.remove('dn');if(r.k==='f'){touch.fid=null;touch.af=0;fk.style.display='none'}}};
