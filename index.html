@@ -103,7 +103,7 @@ body.ingame.touchdev.notfs #fsB{display:block}
 
 <div class="screen on" id="sMain"><div class="box">
   <h1 class="logo">BRAWL<span>X</span></h1>
-  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531">v1.9</b></div>
+  <div class="sub">Tiroteio, porrada e caos em plataformas — PC e celular · <b style="color:#ffc531" id="verTag">v2.0</b></div>
   <button class="btn pri" data-go="sLocal">⚔️ Jogar (local e bots)</button>
   <button class="btn" data-go="sOnline">🌐 Online com amigos</button>
   <button class="btn" data-go="sChar">🎨 Personagem</button>
@@ -1778,6 +1778,14 @@ function drawMenuBG(t,dt){
 }
 requestAnimationFrame(frame);
 addEventListener('pointerdown',audioInit,{once:true});
+/* auto-atualização: se o site tiver versão nova, recarrega sozinho */
+(function autoUpdate(){
+  if(window.claude||location.protocol==='file:')return;
+  const cur=($('#verTag')||{}).textContent||'';
+  const check=()=>{if(app.inGame)return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/id="verTag">(v[\d.]+)</);
+    if(m&&m[1]!==cur){toast('Atualizando pra '+m[1]+'…');setTimeout(()=>location.replace(location.pathname+'?v='+m[1].replace(/\D/g,'')),800)}}).catch(()=>{})};
+  setTimeout(check,1500);setInterval(check,120000);
+})();
 </script>
 </body>
 </html>
